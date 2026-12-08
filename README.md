@@ -111,3 +111,8 @@ GitHub Actions runs both suites on every push (`.github/workflows/tests.yml`).
 The owner's configuration and limits, ledgers, trade logs, holdings and balances, the API key and anything near it,
 exchange account details, the research datasets and raw run outputs, project state files, operational reports and
 logs, the full review exchanges, Windows setup scripts, and the original git history.
+
+## License
+MIT, copyright Bluegill Labs: see [LICENSE](LICENSE). The bundled TradingView Lightweight Charts library in
+`dashboard/static/` keeps its own Apache-2.0 license
+([LICENSE-lightweight-charts.txt](dashboard/static/LICENSE-lightweight-charts.txt)).
