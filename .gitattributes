@@ -1,0 +1,3 @@
+* text=auto eol=lf
+# Pre-registered hypotheses are fingerprinted by sha256: store and check them out byte for byte.
+research/hypotheses/*.md -text

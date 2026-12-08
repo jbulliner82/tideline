@@ -1,0 +1,317 @@
+{
+  "_comment": "Example settings for the published copy. For a real install, copy this file to config.json (kept out of git) and set your own limits. All money figures here are illustrative.",
+  "app_name": "Tideline Crypto Radar",
+  "publisher": "Bluegill Labs",
+  "mode": "paper",
+  "guards": {
+    "min_avg_daily_volume_usd": 300000,
+    "min_days_listed": 90,
+    "blocked_status": [
+      "cancel_only",
+      "post_only",
+      "limit_only",
+      "reduce_only",
+      "delisted"
+    ],
+    "scheduled_delistings": [
+      "ELIZAOS",
+      "XMN",
+      "EAT",
+      "ES",
+      "US",
+      "MIRA",
+      "UAI",
+      "LSK",
+      "CLANKER",
+      "SRM",
+      "LRC",
+      "OXT",
+      "BICO",
+      "CVC",
+      "LIT",
+      "KEEP",
+      "PWT",
+      "SUNDOG",
+      "POLIS",
+      "TRU",
+      "ODOS",
+      "DMC",
+      "CAMP",
+      "UNFI",
+      "ALKIMI",
+      "TOKEN"
+    ],
+    "unlock_blackouts": {
+      "STRK": [
+        "2026-12-13",
+        "2026-12-16"
+      ]
+    }
+  },
+  "risk": {
+    "max_new_signals_per_week": 3,
+    "round_trip_cost_pct": 1.0,
+    "min_target_pct": 15,
+    "paper_trades_required_before_live": 20,
+    "take_profit_pct": 50,
+    "weekly_cap_note": "Applies only to REAL buys in live mode. Paper mode logs every flagged coin; guard-blocked ones are logged as status=blocked."
+  },
+  "news_feeds": [
+    "https://www.coindesk.com/arc/outboundfeeds/rss/",
+    "https://cointelegraph.com/rss",
+    "https://decrypt.co/feed",
+    "https://www.theblock.co/rss.xml"
+  ],
+  "coins": {
+    "XBT": [
+      "bitcoin",
+      "btc"
+    ],
+    "ETH": [
+      "ethereum",
+      "ether"
+    ],
+    "SOL": [
+      "solana"
+    ],
+    "XRP": [
+      "xrp",
+      "ripple"
+    ],
+    "HYPE": [
+      "hyperliquid"
+    ],
+    "ZEC": [
+      "zcash"
+    ],
+    "NEAR": [
+      "near protocol"
+    ],
+    "ALGO": [
+      "algorand"
+    ],
+    "TAO": [
+      "bittensor"
+    ],
+    "NIGHT": [
+      "midnight network",
+      "midnight (night)"
+    ],
+    "STRK": [
+      "starknet",
+      "starkware"
+    ],
+    "LINK": [
+      "chainlink"
+    ],
+    "ADA": [
+      "cardano"
+    ],
+    "XDG": [
+      "dogecoin"
+    ],
+    "AVAX": [
+      "avalanche"
+    ],
+    "DOT": [
+      "polkadot"
+    ],
+    "LTC": [
+      "litecoin"
+    ],
+    "XMR": [
+      "monero"
+    ],
+    "AAVE": [
+      "aave"
+    ],
+    "UNI": [
+      "uniswap"
+    ],
+    "SUI": [
+      "sui network",
+      "sui blockchain"
+    ],
+    "TON": [
+      "toncoin"
+    ],
+    "ONDO": [
+      "ondo"
+    ],
+    "ENA": [
+      "ethena"
+    ],
+    "INJ": [
+      "injective"
+    ],
+    "QNT": [
+      "quant network",
+      "qnt"
+    ],
+    "HBAR": [
+      "hedera"
+    ],
+    "XLM": [
+      "stellar"
+    ],
+    "KAS": [
+      "kaspa"
+    ],
+    "TIA": [
+      "celestia"
+    ],
+    "ARB": [
+      "arbitrum"
+    ],
+    "FIL": [
+      "filecoin"
+    ],
+    "APT": [
+      "aptos"
+    ]
+  },
+  "themes": {
+    "quantum": {
+      "keywords": [
+        "quantum",
+        "post-quantum",
+        "ml-dsa",
+        "ml-kem",
+        "falcon signature",
+        "cryptanalysis"
+      ],
+      "coins": [
+        "ALGO",
+        "STRK",
+        "ZEC",
+        "TAO",
+        "SUI",
+        "APT",
+        "INJ",
+        "NEAR"
+      ],
+      "note": "Coins that BENEFIT from quantum fear (built-in or dated post-quantum upgrades). BTC/ETH/SOL are treated as the ones hurt by it. SUI/APT/INJ added Dec 5 as roadmap laggards."
+    },
+    "ai": {
+      "keywords": [
+        "ai agent",
+        "artificial intelligence",
+        "nvidia",
+        "agentic"
+      ],
+      "coins": [
+        "TAO",
+        "NEAR",
+        "RENDER",
+        "FET"
+      ]
+    },
+    "privacy": {
+      "keywords": [
+        "privacy coin",
+        "shielded",
+        "zero-knowledge",
+        "privacy"
+      ],
+      "coins": [
+        "ZEC",
+        "XMR",
+        "NIGHT"
+      ]
+    },
+    "etf": {
+      "keywords": [
+        "etf filing",
+        "spot etf",
+        "s-1",
+        "etf approval",
+        "etf launch"
+      ],
+      "coins": []
+    },
+    "listing": {
+      "keywords": [
+        "will list",
+        "lists ",
+        "listing",
+        "robinhood adds",
+        "coinbase adds"
+      ],
+      "coins": []
+    },
+    "regulation": {
+      "keywords": [
+        "sec ",
+        "clarity act",
+        "senate",
+        "cftc",
+        "lawsuit"
+      ],
+      "coins": []
+    }
+  },
+  "alerts": {
+    "btc_below": [
+      45000,
+      38000
+    ],
+    "btc_above": [
+      60000
+    ]
+  },
+  "stocks": {
+    "watch": [
+      "COIN",
+      "NET",
+      "PANW",
+      "CRWD",
+      "ZS",
+      "IBM",
+      "IONQ",
+      "RGTI",
+      "QBTS"
+    ],
+    "groups": {
+      "COIN": "crypto recovery",
+      "NET": "quantum security",
+      "PANW": "quantum security",
+      "CRWD": "quantum security",
+      "ZS": "CRWD deal: 1.135 CRWD shares each",
+      "IBM": "quantum security",
+      "IONQ": "quantum computing",
+      "RGTI": "quantum computing",
+      "QBTS": "quantum computing"
+    }
+  },
+  "portfolio": {
+    "pot_usd": 20000,
+    "max_spec_pct": 10,
+    "core": [
+      "XBT",
+      "ETH",
+      "SOL"
+    ],
+    "note": "10% rule: no single non-core bet (coin or stock) over 10% of the pot. The exchange account and the stock broker count as one pot."
+  },
+  "live": {
+    "budget_usd": 14000,
+    "scale": 1.0,
+    "per_order_max_usd": 4000,
+    "per_day_max_usd": 10000,
+    "noncore_max_usd": 1400,
+    "slippage_pct": 0.5,
+    "test_order_usd": 10,
+    "allow": [
+      "BTC",
+      "ETH",
+      "SOL",
+      "ZEC",
+      "HYPE",
+      "STRK",
+      "ALGO",
+      "NEAR",
+      "TAO"
+    ],
+    "note": "Example limits only. APPROVE mode: new buys need the owner's OK on the dashboard. AUTO mode (the owner types AUTO): Tideline trades on its own inside these limits. The API key must not be able to withdraw."
+  }
+}

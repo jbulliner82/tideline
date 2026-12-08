@@ -1,0 +1,9 @@
+# R-13b collector host list (runtime contract section 5). One exact host per line: HTTPS/WSS on port 443 only.
+# Exactly one "ntp <host>" line: the clock host (UDP 123). No wildcards, no IP addresses.
+# Defence in depth, not containment: the OS firewall is the containment (Ops & Security).
+ws.kraken.com
+api.kraken.com
+hc-ping.com
+# Clock host: a placeholder until Ops & Security names the one their firewall rule allows.
+ntp time.windows.com
+# C3 source hosts are added with sources.csv when C3 is built. futures.kraken.com only when C4 is built.

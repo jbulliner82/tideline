@@ -1,0 +1,12 @@
+# Never in version control: local settings, ledgers, keys, logs and outputs
+config.json
+data/
+updates/
+reports/
+*.bak-*
+__pycache__/
+*.pyc
+*.log
+*.tmp
+*.lock
+.venv*/

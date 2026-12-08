@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tideline Dashboard</title>
+<script src="/static/lightweight-charts.js"></script>
+<style>
+:root{--bg:#0b0f14;--panel:#121821;--panel2:#18202b;--line:#243041;--text:#e6edf3;--mute:#8b98a9;--up:#22c55e;--down:#ef4444;--warn:#f59e0b;--info:#60a5fa;--act:#a78bfa;--btc:#f7931a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{display:flex;align-items:center;gap:14px;padding:10px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+header h1{font-size:17px;margin:0;font-weight:650}header .pub{color:var(--mute);font-size:12px}
+.badge{padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700;letter-spacing:.04em}
+.paper{background:#3b2f10;color:#fbbf24}.dot{width:9px;height:9px;border-radius:50%;background:#555;display:inline-block}
+.dot.on{background:var(--up);box-shadow:0 0 8px var(--up)}#clock{margin-left:auto;color:var(--mute);font-variant-numeric:tabular-nums}
+.strip{display:flex;gap:8px;overflow-x:auto;padding:10px 18px;border-bottom:1px solid var(--line)}
+.tk{min-width:128px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;transition:background .6s}
+.tk .s{font-size:12px;color:var(--mute);font-weight:600}.tk .p{font-size:16px;font-weight:650;font-variant-numeric:tabular-nums}
+.tk .c{font-size:12px;font-variant-numeric:tabular-nums}.flashU{background:#0f2a1a}.flashD{background:#2c1214}
+main{display:grid;grid-template-columns:repeat(12,1fr);gap:12px;padding:12px 18px 30px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
+.card h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.c8{grid-column:span 8}.c4{grid-column:span 4}.c6{grid-column:span 6}.c12{grid-column:span 12}
+@media(max-width:1100px){.c8,.c4,.c6{grid-column:span 12}}
+#chart{height:430px}.tf button,.btn{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:4px 9px;cursor:pointer;font-size:12px}
+.tf button.on{border-color:var(--btc);color:var(--btc)}.tf{margin-left:auto;display:flex;gap:4px}
+.legend{display:flex;gap:12px;font-size:12px;color:var(--mute);margin-top:6px;flex-wrap:wrap}.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:4px}
+.big{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}.row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed var(--line)}
+.row:last-child{border-bottom:0}.row span:last-child{font-variant-numeric:tabular-nums;font-weight:600}
+.up{color:var(--up)}.down{color:var(--down)}.mute{color:var(--mute)}
+.bar{height:8px;background:var(--panel2);border-radius:99px;overflow:hidden;margin-top:6px}.bar>div{height:100%;background:linear-gradient(90deg,var(--down),var(--warn),var(--up))}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:6px 6px;border-bottom:1px solid var(--line);font-size:13px}
+th{color:var(--mute);font-weight:600;font-size:12px}td.r,th.r{text-align:right}
+.al{padding:7px 10px;border-radius:8px;margin-bottom:6px;font-size:13px;border-left:4px solid}
+.al.danger{background:#2c1214;border-color:var(--down)}.al.action{background:#1e1a33;border-color:var(--act)}.al.warn{background:#2b220f;border-color:var(--warn)}.al.info{background:#111d2e;border-color:var(--info)}
+.round{border:1px solid var(--line);border-radius:9px;padding:8px 10px;margin-bottom:8px}.round.done{opacity:.55}
+.round .hd{display:flex;align-items:center;gap:8px;font-weight:650}.round .rule{color:var(--mute);font-size:12px;margin:3px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}.chip{background:var(--panel2);border:1px solid var(--line);border-radius:99px;padding:1px 8px;font-size:12px}
+.news{max-height:420px;overflow-y:auto}.ni{padding:7px 0;border-bottom:1px solid var(--line)}.ni a{color:var(--text);text-decoration:none}.ni a:hover{text-decoration:underline}
+.ni .m{font-size:11px;color:var(--mute);margin-top:2px}.tag{color:#c4b5fd}.heat{display:grid;grid-template-columns:90px 1fr 32px;gap:6px;align-items:center;font-size:12px;margin:3px 0}
+.heat .b{height:7px;background:var(--panel2);border-radius:99px;overflow:hidden}.heat .b div{height:100%;background:var(--act)}
+form.add select{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:7px;padding:5px 7px}
+.acct{font-size:10px;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-left:4px}
+.open{background:#0f2a1a;color:#4ade80}.closed{background:#2a2f38;color:#9aa4b2}
+.pbar{height:8px;background:var(--panel2);border-radius:99px;overflow:hidden}.pbar>div{height:100%;background:var(--info)}.pbar>div.over{background:var(--down)}
+form.add{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}form.add input{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:7px;padding:5px 7px;width:90px}
+pre{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0;max-height:300px;overflow:auto}
+footer{color:var(--mute);font-size:12px;padding:0 18px 24px}
+.auto{background:#1e1a33;color:#c4b5fd}.btn.auto{border-color:var(--act);color:var(--act)}
+.lvbox{border:1px solid var(--act);border-radius:9px;padding:8px 10px;margin-top:8px;background:#16122a}
+.lvbox input{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:7px;padding:5px 7px;width:90px}
+.btn.ok{border-color:var(--up);color:var(--up)}.btn.danger{border-color:var(--down);color:var(--down)}.btn:disabled{opacity:.5}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="app">Tideline Dashboard</h1><span class="pub" id="pub"></span>
+  <span class="badge paper" id="mode">PAPER</span>
+  <span title="Live Kraken price stream"><span class="dot" id="wsdot"></span> <span class="mute" id="wstxt">connecting</span></span>
+  <span id="clock"></span>
+</header>
+<div class="strip" id="strip"></div>
+<main>
+  <section class="card c8">
+    <h2>Bitcoin, daily <span class="tf" id="tf"><button data-d="90">3M</button><button data-d="365">1Y</button><button data-d="0" class="on">All</button></span></h2>
+    <div id="chart"></div>
+    <div class="legend"><span><i style="background:#60a5fa"></i>50-day avg</span><span><i style="background:#a78bfa"></i>200-day avg</span><span><i style="background:#f59e0b"></i>200-week avg</span><span class="mute">Last candle updates live</span></div>
+  </section>
+  <section class="card c4">
+    <h2>Bitcoin now</h2>
+    <div class="big" id="btcp">-</div>
+    <div id="btcc" class="mute">-</div>
+    <div style="margin-top:10px">
+      <div class="row"><span>Below all-time high</span><span id="fromath">-</span></div>
+      <div class="row"><span>Gain needed to reach ATH</span><span id="toath">-</span></div>
+      <div class="row"><span>vs 200-week avg</span><span id="vs200w">-</span></div>
+      <div class="row"><span>vs 200-day avg</span><span id="vs200d">-</span></div>
+      <div class="row"><span>24h range</span><span id="rng">-</span></div>
+      <div class="row"><span>Futures funding (yearly rate)</span><span id="fund">-</span></div>
+      <div class="row"><span>Futures open interest</span><span id="oi">-</span></div>
+    </div>
+    <h2 style="margin-top:14px">Fear &amp; Greed</h2>
+    <div style="display:flex;gap:12px;align-items:center">
+      <svg id="gauge" width="130" height="74" viewBox="0 0 130 74"></svg>
+      <div><div class="big" id="fngv" style="font-size:26px">-</div><div class="mute" id="fngl">-</div></div>
+    </div>
+    <svg id="fngspark" width="100%" height="40" viewBox="0 0 300 40" preserveAspectRatio="none"></svg>
+    <div class="mute" style="font-size:11px">Last 30 days. Note: our 8-year test found extreme fear alone is not a reliable buy signal.</div>
+  </section>
+
+  <section class="card c12" id="chcard">
+    <h2>Claude's paper challenge <span class="mute" style="text-transform:none;letter-spacing:0">paper money, real prices, 1% round-trip costs. Every order is logged with its reason before it can fill</span></h2>
+    <div style="display:grid;grid-template-columns:repeat(12,1fr);gap:12px">
+      <div style="grid-column:span 4;min-width:0">
+        <div class="big" id="chtot">-</div><div id="chchg" class="mute">-</div>
+        <div class="row" style="margin-top:8px"><span>Cash</span><span id="chcash">-</span></div>
+        <div class="row"><span>Held for open buy orders</span><span id="chres">-</span></div>
+        <div class="row"><span>Free cash</span><span id="chfree">-</span></div>
+        <div class="row"><span>Fees paid</span><span id="chfees">-</span></div>
+        <div class="row"><span>Started</span><span id="chstart">-</span></div>
+        <div id="chbench" style="margin-top:8px"></div>
+        <div class="chips" id="chgoals" style="margin-top:8px"></div>
+      </div>
+      <div style="grid-column:span 8;min-width:0"><div id="chchart" style="height:230px"></div>
+        <div class="legend"><span><i style="background:#22c55e"></i>Claude</span><span><i style="background:#f7931a"></i>Bitcoin</span><span><i style="background:#60a5fa"></i>S&amp;P 500</span><span><i style="background:#8b98a9"></i>Savings 3.5%</span><span class="mute">one point per day</span></div></div>
+      <div style="grid-column:span 6;min-width:0"><table><thead><tr><th>Holding</th><th class="r">Cost</th><th class="r">Value*</th><th class="r">P&amp;L</th><th class="r">Automatic exits</th></tr></thead><tbody id="chpos"></tbody></table>
+        <div class="mute" style="font-size:11px;margin-top:4px">*Value after the 0.5% cost to sell. Core (BTC, ETH, SOL) has no automatic exits; everything else sells half at +50% and the rest at 40% down.</div>
+        <h2 style="margin-top:14px">Open orders <span class="mute" style="text-transform:none;letter-spacing:0">fill only from real price bars after they were placed; stocks only while the market is open</span></h2>
+        <table><thead><tr><th>Order</th><th class="r">Now</th><th class="r">Distance</th></tr></thead><tbody id="chord"></tbody></table></div>
+      <div style="grid-column:span 6;min-width:0"><h2>Log <span class="mute" style="text-transform:none;letter-spacing:0">newest first</span></h2><div class="news" style="max-height:520px" id="chlog"></div></div>
+    </div>
+  </section>
+  <section class="card c12" id="livecard">
+    <h2>Live trading on Kraken <span class="badge closed" id="lvbadge">not live yet</span> <span class="badge closed" id="lvmodeb" style="display:none"></span> <span class="mute" style="text-transform:none;letter-spacing:0" id="lvsub">real money</span></h2>
+    <div id="lvsteps"></div>
+    <div id="lvmain" style="display:none">
+      <div style="display:grid;grid-template-columns:repeat(12,1fr);gap:12px">
+        <div style="grid-column:span 4;min-width:0">
+          <div class="row"><span>Budget</span><span id="lvbud">-</span></div>
+          <div class="row"><span>Spent so far (after sales)</span><span id="lvspent">-</span></div>
+          <div class="row"><span>Held for orders on Kraken</span><span id="lvres">-</span></div>
+          <div class="row"><span>Cash free on Kraken</span><span id="lvusd">-</span></div>
+          <div class="row"><span>Tideline's coins worth</span><span id="lvval">-</span></div>
+          <div class="row"><span>Profit / loss so far</span><span id="lvpnl">-</span></div>
+          <div class="row"><span>Your Kraken fees (maker / quick)</span><span id="lvfees">-</span></div>
+          <div class="row"><span>Circuit breaker</span><span id="lvbrk">-</span></div>
+          <div class="row"><span>Last check with Kraken</span><span id="lvsync">-</span></div>
+          <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap"><button class="btn auto" id="lvmode">Switch AUTO on</button><button class="btn" id="lvpause">Pause buying</button><button class="btn" id="lvcancelbuys">Cancel waiting buys</button><button class="btn danger" id="lvkill">Emergency stop</button></div>
+          <div class="lvbox" id="lvautobox" style="display:none">Tideline will buy and sell <b>on its own</b>, inside its limits: <span id="lvlims"></span>. Exits, stop-losses and the circuit breaker keep working. You can switch back or press Stop everything any time.<div style="margin-top:6px">Type <b>AUTO</b> to switch it on: <input id="lvtyped" autocomplete="off"> <button class="btn auto" id="lvautogo">Switch on</button> <button class="btn" id="lvautono">Cancel</button></div></div>
+          <div class="mute" style="font-size:11px;margin-top:6px"><b>Pause buying:</b> no buy can fill while paused (buys resting on Kraken come off and go back when you resume); stop-losses stay on Kraken and exits keep working. <b>Cancel waiting buys:</b> takes unfilled buys off Kraken; stops stay. <b>Emergency stop:</b> for a bug or a leaked key only. It cancels every Tideline order, <b>stop-losses too</b>, and goes back to APPROVE. Your coins stay in your account either way.</div>
+          <div class="row" style="margin-top:8px"><span>Phone alerts (free ntfy app)</span><span><button class="btn" id="lvalerts">Turn on</button></span></div>
+          <div class="mute" style="font-size:11px" id="lvtopic"></div>
+          <div class="row"><span>Trade log for taxes</span><span id="lvcsv">-</span></div>
+        </div>
+        <div style="grid-column:span 8;min-width:0">
+          <div id="lvattn"></div>
+          <h2>Waiting for your OK <button class="btn ok" id="lvall" style="display:none">Approve all</button></h2>
+          <table><tbody id="lvwait"></tbody></table>
+          <h2 style="margin-top:12px">Tideline's coins on Kraken <span class="mute" style="text-transform:none;letter-spacing:0">only what Tideline bought; nothing else in your account is touched</span></h2>
+          <table><thead><tr><th>Coin</th><th class="r">Qty</th><th class="r">Cost</th><th class="r">Value</th><th class="r">P&amp;L</th><th class="r" title="Sells if a DAILY CLOSE ends below this">Stop (daily close)</th><th class="r" title="Resting on Kraken; works even with the PC off">Hard stop on Kraken</th></tr></thead><tbody id="lvpos"></tbody></table>
+        </div>
+        <div style="grid-column:span 6;min-width:0"><h2>Orders on Kraken now</h2><table><tbody id="lvon"></tbody></table>
+          <h2 style="margin-top:12px">Your steps at your broker</h2><table><tbody id="lvman"></tbody></table></div>
+        <div style="grid-column:span 6;min-width:0"><h2>Activity</h2><div class="news" style="max-height:340px" id="lvlog"></div></div>
+        <div style="grid-column:span 12;min-width:0"><h2>Shadow scoreboard <span class="mute" style="text-transform:none;letter-spacing:0">rules being tested with no money: every signal logged at its price, graded after 1, 7 and 30 days against BTC</span></h2><div id="lvshadow" style="font-size:13px"></div></div>
+        <div style="grid-column:span 4;min-width:0"><h2>Momentum scan <span class="mute" style="text-transform:none;letter-spacing:0">daily, after the close</span></h2><div id="lvmom" style="font-size:13px"></div></div>
+        <div style="grid-column:span 4;min-width:0"><h2>News themes <span class="mute" style="text-transform:none;letter-spacing:0">every 15 min</span></h2><div id="lvthemes"></div></div>
+        <div style="grid-column:span 4;min-width:0"><h2>The crowd <span class="mute" style="text-transform:none;letter-spacing:0">recorded hourly, being studied, doesn't trade yet</span></h2><div id="lvcrowd" style="font-size:13px"></div></div>
+      </div>
+    </div>
+  </section>
+  <section class="card c4"><h2>Alerts</h2><div id="alerts"></div></section>
+  <section class="card c4"><h2>Buy plan <span class="mute" style="text-transform:none;letter-spacing:0">tick a round when you've bought it</span></h2><div id="plan"></div></section>
+  <section class="card c4">
+    <h2>My holdings</h2>
+    <table><thead><tr><th>Coin</th><th class="r">Qty</th><th class="r">Cost</th><th class="r">Value</th><th class="r">P&amp;L</th><th></th></tr></thead><tbody id="hold"></tbody></table>
+    <div class="row" style="margin-top:6px"><span>Total</span><span id="htot">-</span></div>
+    <form class="add" id="addf"><select name="account"><option value="kraken">Kraken</option><option value="broker">Stock broker</option></select><input name="coin" placeholder="Coin / ticker" required><input name="qty" placeholder="Qty" required><input name="price" placeholder="Buy price $" required><button class="btn">Add</button></form>
+    <div class="mute" style="font-size:11px;margin-top:4px">Enter fills from Kraken or your stock broker. Stored only on this PC.</div>
+  </section>
+
+  <section class="card c8">
+    <h2>Stocks <span class="mute" style="text-transform:none;letter-spacing:0">about 15 min delayed</span> <span class="badge closed" id="mkt">market closed</span></h2>
+    <table><thead><tr><th>Stock</th><th class="r">Price</th><th class="r">Today</th><th>Last month</th><th class="r">vs 52-wk high</th><th>Why it's here</th></tr></thead><tbody id="stk"></tbody></table>
+  </section>
+  <section class="card c4">
+    <h2>The pot <span class="mute" style="text-transform:none;letter-spacing:0">10% rule</span></h2>
+    <div class="row"><span>Invested (cost)</span><span id="potinv">-</span></div>
+    <div class="pbar" style="margin:6px 0 12px"><div id="potbar" style="width:0"></div></div>
+    <div id="potpos" style="font-size:13px"></div>
+    <div class="mute" style="font-size:11px;margin-top:8px">Max per non-core bet: <span id="potcap">-</span>. BTC, ETH and SOL are the core and can be bigger.</div>
+  </section>
+  <section class="card c6">
+    <h2>Radar paper signals <span class="mute" style="text-transform:none;letter-spacing:0">not trades, being graded</span></h2>
+    <table><thead><tr><th>Date</th><th>Coin</th><th class="r">Entry</th><th class="r">Now</th><th class="r">P&amp;L after costs</th><th>Why</th></tr></thead><tbody id="sig"></tbody></table>
+  </section>
+  <section class="card c6">
+    <h2>News <span class="mute" style="text-transform:none;letter-spacing:0">CoinDesk, Cointelegraph, Decrypt, The Block</span></h2>
+    <div id="heat"></div>
+    <div class="news" id="news"></div>
+  </section>
+  <section class="card c12"><h2>Latest radar report</h2><pre id="report"></pre></section>
+</main>
+<footer>Tideline by Bluegill Labs. Prices stream live from Kraken; other panels refresh every minute. Only the Live trading card places real orders (in AUTO mode on its own, inside its limits). Not financial advice.</footer>
+<script>
+const $=id=>document.getElementById(id);
+const fmt=(v,d)=>v==null||isNaN(v)?'-':(v>=1000?v.toLocaleString(undefined,{maximumFractionDigits:0}):v>=1?v.toFixed(d??2):v.toPrecision(4));
+const usd=v=>v==null||isNaN(v)?'-':'$'+fmt(v);
+const pct=v=>v==null||isNaN(v)?'-':(v>0?'+':'')+v.toFixed(1)+'%';
+const cls=v=>v>0?'up':v<0?'down':'';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TOKEN='__TIDELINE_TOKEN__';
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'Content-Type':'application/json','X-Tideline-Token':TOKEN},body:JSON.stringify(b||{})});
+let S=null,B=null,prices={},tick={},ws=null,wsSubs=[],cost=1.0,sprices={};
+const priceOf=h=>h.account==='broker'?sprices[h.coin]:prices[h.coin];
+const label=h=>h.account==='broker'?h.coin:(h.coin==='XBT'?'BTC':h.coin);
+const wsName=c=>({XBT:'BTC',XDG:'DOGE'}[c]||c)+'/USD';
+setInterval(()=>{$('clock').textContent=new Date().toLocaleString()},1000);
+
+// ---------- chart ----------
+const chart=LightweightCharts.createChart($('chart'),{layout:{background:{color:'#121821'},textColor:'#8b98a9'},grid:{vertLines:{color:'#1b2430'},horzLines:{color:'#1b2430'}},rightPriceScale:{borderColor:'#243041'},timeScale:{borderColor:'#243041'},crosshair:{mode:0}});
+const candles=chart.addCandlestickSeries({priceFormat:{type:'price',precision:0,minMove:1},upColor:'#22c55e',downColor:'#ef4444',borderVisible:false,wickUpColor:'#22c55e',wickDownColor:'#ef4444'});
+const l50=chart.addLineSeries({color:'#60a5fa',lineWidth:1,priceLineVisible:false,lastValueVisible:false});
+const l200=chart.addLineSeries({color:'#a78bfa',lineWidth:2,priceLineVisible:false,lastValueVisible:false});
+const lw=chart.addLineSeries({color:'#f59e0b',lineWidth:2,lineStyle:2,priceLineVisible:false,lastValueVisible:false});
+new ResizeObserver(()=>chart.applyOptions({width:$('chart').clientWidth,height:$('chart').clientHeight})).observe($('chart'));
+$('tf').onclick=e=>{const b=e.target.closest('button');if(!b||!B)return;[...$('tf').children].forEach(x=>x.classList.remove('on'));b.classList.add('on');
+  const d=+b.dataset.d;if(!d){chart.timeScale().fitContent();return}const last=B.daily[B.daily.length-1].time;chart.timeScale().setVisibleRange({from:last-d*86400,to:last+3*86400})};
+async function loadBTC(){try{B=await (await fetch('/api/btc')).json();if(B.error)return;candles.setData(B.daily);l50.setData(B.ma50);l200.setData(B.ma200);lw.setData(B.wma200);chart.timeScale().fitContent();renderBTC()}catch(e){console.log(e)}}
+function liveCandle(p){if(!B||!B.daily.length)return;const c=B.daily[B.daily.length-1];c.close=p;c.high=Math.max(c.high,p);c.low=Math.min(c.low,p);candles.update(c)}
+
+// ---------- live websocket ----------
+function connectWS(){
+  try{ws=new WebSocket('wss://ws.kraken.com/v2')}catch(e){return setTimeout(connectWS,5000)}
+  ws.onopen=()=>{$('wsdot').classList.add('on');$('wstxt').textContent='live';subscribe()};
+  ws.onclose=()=>{$('wsdot').classList.remove('on');$('wstxt').textContent='reconnecting';wsSubs=[];setTimeout(connectWS,4000)};
+  ws.onerror=()=>ws.close();
+  ws.onmessage=ev=>{const m=JSON.parse(ev.data);if(m.channel!=='ticker'||!m.data)return;
+    for(const d of m.data){const prev=tick[d.symbol]?.last;tick[d.symbol]=d;onTick(d.symbol,prev)}};
+}
+function subscribe(){if(!S||!ws||ws.readyState!==1)return;const want=S.watch.map(w=>w.ws).filter(s=>!wsSubs.includes(s));
+  if(want.length){ws.send(JSON.stringify({method:'subscribe',params:{channel:'ticker',symbol:want}}));wsSubs.push(...want)}}
+function onTick(sym,prev){const d=tick[sym];const coin=(S?.watch.find(w=>w.ws===sym)||{}).coin||sym.split('/')[0];prices[coin]=d.last;
+  const el=$('tk-'+coin);if(el){el.querySelector('.p').textContent=usd(d.last);const c=el.querySelector('.c');c.textContent=pct(d.change_pct)+' 24h';c.className='c '+cls(d.change_pct);
+    if(prev!=null&&d.last!==prev){el.classList.remove('flashU','flashD');void el.offsetWidth;el.classList.add(d.last>prev?'flashU':'flashD');setTimeout(()=>el.classList.remove('flashU','flashD'),700)}}
+  if(coin==='XBT'){liveCandle(d.last);renderBTC()}
+  renderHold();renderPot();renderSig()}
+
+// ---------- panels ----------
+function renderStrip(){const st=$('strip');const pri={XBT:0,ETH:1,SOL:2};S.watch.slice().sort((a,b)=>(pri[a.coin]??9)-(pri[b.coin]??9)).forEach(w=>{if($('tk-'+w.coin))return;const d=document.createElement('div');d.className='tk';d.id='tk-'+w.coin;
+  d.innerHTML=`<div class="s">${esc(w.ws.replace('/USD',''))}</div><div class="p">-</div><div class="c mute">-</div>`;st.appendChild(d)})}
+function renderBTC(){const p=prices.XBT??S?.futures?.mark;if(!p)return;$('btcp').textContent=usd(p);const t=tick['BTC/USD'];
+  if(t){$('btcc').innerHTML=`<span class="${cls(t.change_pct)}">${pct(t.change_pct)} 24h</span>`;$('rng').textContent=usd(t.low)+' - '+usd(t.high)}
+  if(B&&!B.error){const ath=B.ath;$('fromath').innerHTML=`<span class="down">${pct((p/ath-1)*100)}</span>`;$('toath').textContent='+'+((ath/p-1)*100).toFixed(0)+'% (to '+usd(ath)+')';
+    const w=B.wma200.at(-1)?.value,d=B.ma200.at(-1)?.value;$('vs200w').innerHTML=`<span class="${cls(p-w)}">${pct((p/w-1)*100)}</span>`;$('vs200d').innerHTML=`<span class="${cls(p-d)}">${pct((p/d-1)*100)}</span>`}}
+function gauge(v){const a=Math.PI*(1-v/100),x=65+52*Math.cos(a),y=68-52*Math.sin(a);
+  $('gauge').innerHTML=`<defs><linearGradient id="g"><stop offset="0" stop-color="#ef4444"/><stop offset=".5" stop-color="#f59e0b"/><stop offset="1" stop-color="#22c55e"/></linearGradient></defs>
+  <path d="M13 68 A52 52 0 0 1 117 68" fill="none" stroke="url(#g)" stroke-width="10" stroke-linecap="round"/><line x1="65" y1="68" x2="${x}" y2="${y}" stroke="#e6edf3" stroke-width="3" stroke-linecap="round"/><circle cx="65" cy="68" r="4" fill="#e6edf3"/>`}
+function renderFng(){const f=S.fng;if(!Array.isArray(f)||!f.length)return;$('fngv').textContent=f[0].value;$('fngl').textContent=f[0].label;gauge(f[0].value);
+  const pts=f.slice().reverse().map((x,i,a)=>`${i/(a.length-1)*300},${40-x.value/100*38}`).join(' ');$('fngspark').innerHTML=`<polyline points="${pts}" fill="none" stroke="#a78bfa" stroke-width="2"/>`}
+function renderFut(){const f=S.futures;if(!f||f.error)return;$('fund').innerHTML=`<span class="${f.funding_annual_pct<0?'down':''}">${f.funding_annual_pct.toFixed(1)}%</span>`;$('oi').textContent=fmt(f.open_interest_btc)+' BTC'}
+function renderAlerts(){$('alerts').innerHTML=S.alerts.map(a=>`<div class="al ${a.level}">${esc(a.text)}</div>`).join('')||'<div class="mute">No alerts</div>'}
+function renderPlan(){$('plan').innerHTML=(S.plan.rounds||[]).map(r=>{const tot=Object.values(r.buys).reduce((a,b)=>a+b,0);
+  return `<div class="round ${r.done?'done':''}"><div class="hd"><input type="checkbox" data-n="${esc(r.name)}" ${r.done?'checked':''}>${esc(r.name)}<span class="mute" style="margin-left:auto">$${tot.toLocaleString()}</span></div>
+  <div class="rule">${esc(r.rule)}${r.opens?' | opens '+esc(r.opens):''}</div><div class="chips">${Object.entries(r.buys).map(([c,v])=>`<span class="chip">${esc(c==='XBT'?'BTC':c)} $${v.toLocaleString()}</span>`).join('')}</div></div>`}).join('')}
+$('plan').onchange=async e=>{const n=e.target.dataset.n;if(!n)return;await post('/api/plan',{name:n,done:e.target.checked});refresh()};
+function renderHold(){if(!S)return;let tc=0,tv=0;$('hold').innerHTML=S.holdings.map(h=>{const p=priceOf(h);const c=h.qty*h.price,v=p?h.qty*p:null;tc+=c;if(v!=null)tv+=v;const pl=v!=null?(v/c-1)*100:null;
+  const tp=pl!=null&&pl>=50&&!['XBT','ETH','SOL'].includes(h.coin)?' <span class="chip" style="color:#fbbf24">sell half?</span>':'';
+  return `<tr><td>${esc(label(h))}<span class="acct">${h.account==='broker'?'BR':'KR'}</span></td><td class="r">${fmt(h.qty,4)}</td><td class="r">${usd(c)}</td><td class="r">${usd(v)}</td><td class="r ${cls(pl)}">${pct(pl)}${tp}</td><td><button class="btn" data-id="${h.id}">x</button></td></tr>`}).join('')||'<tr><td colspan="6" class="mute">Add what you buy to track it live.</td></tr>';
+  $('htot').innerHTML=S.holdings.length?`${usd(tv)} <span class="${cls(tv-tc)}">(${pct((tv/tc-1)*100)})</span>`:'-'}
+$('hold').onclick=async e=>{const id=e.target.dataset.id;if(!id)return;if(!confirm('Remove this holding?'))return;await post('/api/holdings',{action:'remove',id:+id});refresh()};
+$('addf').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);const r=await post('/api/holdings',{action:'add',account:f.get('account'),coin:f.get('coin'),qty:f.get('qty'),price:f.get('price')});
+  if(!r.ok){alert((await r.json()).error);return}e.target.reset();refresh()};
+function renderSig(){if(!S)return;$('sig').innerHTML=S.signals.slice().reverse().map(s=>{const p=prices[s.coin];const pl=p?(p/s.entry-1)*100-cost:null;
+  return `<tr><td>${esc(s.date)}</td><td>${esc(s.coin==='XBT'?'BTC':s.coin)}</td><td class="r">${usd(s.entry)}</td><td class="r">${usd(p)}</td><td class="r ${cls(pl)}">${pct(pl)}</td><td class="mute" style="font-size:12px">${s.status==='blocked'?'<span class="chip" style="color:#fbbf24">blocked: '+esc((s.blocked||[]).join(', '))+'</span> ':''}${s.note?'<span class="chip">'+esc(s.note)+'</span> ':''}${esc(s.why.join('; '))}</td></tr>`}).join('')||'<tr><td colspan="6" class="mute">No signals yet</td></tr>'}
+function spark(cl,up){if(!cl||cl.length<2)return'';const mn=Math.min(...cl),mx=Math.max(...cl),r=mx-mn||1;
+  const pts=cl.map((v,i)=>`${(i/(cl.length-1)*110).toFixed(1)},${(26-(v-mn)/r*24).toFixed(1)}`).join(' ');
+  return `<svg width="110" height="28" viewBox="0 0 110 28"><polyline points="${pts}" fill="none" stroke="${up?'#22c55e':'#ef4444'}" stroke-width="1.6"/></svg>`}
+function renderStocks(){const st=S.stocks;if(!Array.isArray(st))return;const m=$('mkt');m.textContent=S.market_open?'market open':'market closed';m.className='badge '+(S.market_open?'open':'closed');
+  st.forEach(q=>{if(q.price!=null)sprices[q.sym]=q.price});
+  $('stk').innerHTML=st.map(q=>{const up=q.closes&&q.closes.length>1?q.closes.at(-1)>=q.closes[0]:true;const vh=q.price&&q.high52?(q.price/q.high52-1)*100:null;
+    return `<tr><td><b>${esc(q.sym)}</b> <span class="mute" style="font-size:11px">${esc((q.name||'').slice(0,22))}</span></td><td class="r">${q.price!=null?'$'+fmt(q.price):'<span class="mute">n/a</span>'}</td><td class="r ${cls(q.change_pct)}">${pct(q.change_pct)}</td><td>${spark(q.closes,up)}</td><td class="r ${cls(vh)}">${pct(vh)}</td><td><span class="chip">${esc(q.group||'')}</span></td></tr>`}).join('')||'<tr><td colspan="6" class="mute">No stocks in config.json</td></tr>'}
+function renderPot(){if(!S)return;const pf=S.portfolio||{},pot=pf.pot_usd||20000,cap=pot*(pf.max_spec_pct||10)/100,core=pf.core||['XBT','ETH','SOL'];
+  const pos={};S.holdings.forEach(h=>{const k=h.account==='broker'?h.coin:h.coin;pos[k]=pos[k]||{cost:0,val:0,lbl:label(h),acct:h.account||'kraken'};pos[k].cost+=h.qty*h.price;const p=priceOf(h);pos[k].val+=p?h.qty*p:h.qty*h.price});
+  const tot=Object.values(pos).reduce((a,b)=>a+b.cost,0);$('potinv').textContent=`${usd(tot)} of ${usd(pot)}`;$('potbar').style.width=Math.min(100,tot/pot*100)+'%';$('potcap').textContent=usd(cap);
+  $('potpos').innerHTML=Object.entries(pos).sort((a,b)=>b[1].cost-a[1].cost).map(([k,v])=>{const isCore=core.includes(k);const over=!isCore&&v.cost>cap;
+    return `<div style="margin:6px 0"><div style="display:flex;justify-content:space-between"><span>${esc(v.lbl)}${isCore?' <span class="acct">core</span>':''}</span><span class="${over?'down':''}">${usd(v.cost)}${isCore?'':' / '+usd(cap)}</span></div>${isCore?'':`<div class="pbar"><div class="${over?'over':''}" style="width:${Math.min(100,v.cost/cap*100)}%"></div></div>`}</div>`}).join('')||'<div class="mute">Nothing bought yet.</div>'}
+function renderNews(){const n=S.news;if(!n||n.error)return;const mx=Math.max(1,...Object.values(n.heat));
+  $('heat').innerHTML=Object.entries(n.heat).map(([k,v])=>`<div class="heat"><span>${esc(k)}</span><div class="b"><div style="width:${v/mx*100}%"></div></div><span>${v}</span></div>`).join('');
+  $('news').innerHTML=n.items.map(i=>`<div class="ni"><a href="${esc(i.link)}" target="_blank" rel="noopener">${esc(i.title)}</a><div class="m">${esc(i.source)} | ${esc(i.pub.slice(5,22))} ${i.themes.map(t=>`<span class="tag">#${esc(t)}</span>`).join(' ')} ${i.coins.map(c=>`<span class="chip">${esc(c==='XBT'?'BTC':c)}</span>`).join(' ')}</div></div>`).join('')}
+
+let chChart=null,chSeries={};
+const pxs=x=>x==null?'-':x>=1000?'$'+Math.round(x).toLocaleString():x>=1?'$'+x.toFixed(2):'$'+x.toPrecision(3);
+const LOGK={fill:'',placed:'ORDER',cancelled:'CANCELLED',expired:'EXPIRED',rejected:'REJECTED',note:'NOTE'};
+async function loadChallenge(){try{const C=await (await fetch('/api/challenge')).json();if(C.none||C.error){$('chcard').style.display=C.none?'none':'';if(C.error)$('chtot').textContent=C.error;return}
+  $('chtot').textContent=usd(C.total);$('chchg').innerHTML=`<span class="${cls(C.change_pct)}">${pct(C.change_pct)}</span> since start | day ${C.days}`;
+  $('chcash').textContent=usd(C.cash);$('chres').textContent=usd(C.reserved);$('chfree').textContent=usd(C.free_cash);$('chfees').textContent=usd(C.fees_paid);$('chstart').textContent=C.start+' with '+usd(C.start_cash);
+  $('chbench').innerHTML=Object.entries(C.benchmarks).map(([k,v])=>{const d=C.total-v;return `<div class="row"><span>vs ${esc(k)}</span><span>${usd(v)} <span class="${cls(d)}" style="font-size:12px">(${d>=0?'ahead':'behind'} ${usd(Math.abs(d))})</span></span></div>`}).join('')+(C.benchmarks['S&P 500 (SPY)']?'':'<div class="mute" style="font-size:12px">The S&amp;P 500 benchmark buys at the next market open.</div>');
+  $('chgoals').innerHTML=C.goals.map(g=>`<span class="chip">${esc(g.name)}: ${esc(g.date)}</span>`).join('');
+  $('chpos').innerHTML=C.positions.map(p=>`<tr><td>${esc(p.sym)} <span class="acct">${p.core?'core':p.kind}</span></td><td class="r">${usd(p.cost)}</td><td class="r">${p.value==null?'-':usd(p.value)}</td><td class="r ${cls(p.pnl_pct)}">${p.pnl_pct==null?'-':pct(p.pnl_pct)}</td><td class="r mute" style="font-size:12px">${p.core?'none (core)':(p.take_half_at?'half at '+pxs(p.take_half_at):'half sold')+' / out at '+pxs(p.stop_at)}</td></tr>`).join('')||'<tr><td colspan="5" class="mute">No holdings yet.</td></tr>';
+  const mine=C.open_orders.filter(o=>o.origin!=='rule');
+  $('chord').innerHTML=mine.map(o=>`<tr><td>${esc(o.desc)}<div class="mute" style="font-size:11px">${esc(o.reason)}</div></td><td class="r">${pxs(o.now)}</td><td class="r ${o.away_pct==null?'mute':''}">${o.away_pct==null?(o.type==='market'?'next fill':'-'):(o.away_pct>0?'+':'')+o.away_pct.toFixed(1)+'%'}</td></tr>`).join('')||'<tr><td colspan="3" class="mute">No open orders.</td></tr>';
+  $('chlog').innerHTML=C.log.map(t=>{const lab=t.kind==='fill'?t.side.toUpperCase():LOGK[t.kind]||t.kind.toUpperCase();const c=t.kind==='fill'?(t.side==='buy'?'up':'down'):t.kind==='note'?'mute':t.kind==='placed'?'':'down';
+    return `<div class="ni"><b class="${c}">${esc(lab)}</b> ${esc(t.sym)} ${t.kind==='fill'?usd(t.usd)+' @ '+pxs(t.price):''}<div class="m">${new Date(t.ts*1000).toLocaleString()} | ${esc(t.reason)}</div></div>`}).join('')||'<div class="mute">Nothing yet.</div>';
+  if(!chChart){chChart=LightweightCharts.createChart($('chchart'),{layout:{background:{color:'#121821'},textColor:'#8b98a9'},grid:{vertLines:{color:'#1b2430'},horzLines:{color:'#1b2430'}},rightPriceScale:{borderColor:'#243041'},timeScale:{borderColor:'#243041'}});
+    new ResizeObserver(()=>chChart.applyOptions({width:$('chchart').clientWidth,height:$('chchart').clientHeight})).observe($('chchart'));
+    const mk=c=>chChart.addLineSeries({color:c,lineWidth:2,priceLineVisible:false,priceFormat:{type:'price',precision:0,minMove:1}});
+    chSeries={total:mk('#22c55e'),'Bitcoin':mk('#f7931a'),'S&P 500 (SPY)':mk('#60a5fa'),'Savings 3.5%':mk('#8b98a9')}}
+  for(const[k,sr]of Object.entries(chSeries)){sr.setData(C.snapshots.filter(x=>x[k]!=null).map(x=>({time:x.date,value:x[k]})))}
+  chChart.timeScale().fitContent()}catch(e){console.log(e)}}
+async function liveAct(a,b){try{const r=await post('/api/live/'+a,b);let j={};try{j=await r.json()}catch(_){}if(!r.ok)alert(j.error||('The dashboard answered '+r.status+'. Try again.'));return j}catch(e){alert('Could not reach Tideline: '+e+'. If you were stopping trading, try again.')}finally{setTimeout(loadLive,700);setTimeout(loadLive,6000)}}
+async function loadLive(){try{renderLive(await (await fetch('/api/live')).json())}catch(e){console.log(e)}}
+function renderLive(V){const b=$('lvbadge');
+  if(!V.started){b.textContent='not live yet';b.className='badge closed';$('lvmain').style.display='none';
+    $('lvsteps').innerHTML=!V.setup?'<div class="al info"><b>Step 1.</b> Make a Kraken API key that can trade but cannot withdraw, then double-click <b>LIVE_SETUP.cmd</b> in the Tideline folder and paste the key there (never into a chat). Full steps are in docs/LIVE.md.</div>'
+      :!(V.test&&V.test.ok)?`<div class="al action"><b>Step 2.</b> Prove the connection with a real $10 Bitcoin buy. <button class="btn ok" id="lvtest">Run the $10 test order</button>${V.test&&!V.test.ok?'<div class="m">Last try: '+esc(V.test.note)+'</div>':''}</div>`
+      :`<div class="al action"><b>Step 3.</b> The test worked: bought ${fmt(V.test.qty,8)} BTC at ${pxs(V.test.price)}. Load Claude's plan; every buy will wait for your OK until you switch AUTO on. <button class="btn ok" id="lvstart">Load Claude's plan</button></div>`;return}
+  $('lvsteps').innerHTML=V.last_sync&&!V.last_sync.ok?'<div class="al danger">'+esc(V.last_sync.error)+'</div>':'';
+  b.textContent=V.enabled?'LIVE':'PAUSED';b.className='badge '+(V.enabled?'open':'paper');$('lvmain').style.display='';
+  const auto=V.mode==='auto',mb=$('lvmodeb');mb.style.display='';mb.textContent=auto?'AUTO':'APPROVE';mb.className='badge '+(auto?'auto':'closed');
+  const bk=V.books||{},liveBooks=Object.entries(bk).filter(([k,v])=>v==='live').map(([k])=>k==='plan'?"Claude's plan":k);
+  $('lvsub').textContent=(auto?'real money. Trading on its own inside its limits':'real money. New buys wait for your OK; exits are automatic')+'. Live: '+(liveBooks.join(', ')||'none')+(V.buying_paused?'. BUYING PAUSED':'');
+  $('lvmode').textContent=auto?'Back to APPROVE':'Switch AUTO on';
+  const L_=V.limits||{};$('lvlims').textContent=`budget ${usd(V.budget)}, at most ${usd(L_.per_order_max_usd)} per order and ${usd(L_.per_day_max_usd)} of buy-now orders a day`;
+  $('lvpnl').innerHTML=`<span class="${cls(V.pnl)}">${V.pnl>=0?'+':''}${usd(V.pnl)}</span>`;
+  $('lvfees').textContent=V.fees?(V.fees.maker*100).toFixed(2)+'% / '+(V.fees.taker*100).toFixed(2)+'%':'-';
+  $('lvbrk').innerHTML=V.breaker?`<span class="down">ON: new buys stopped</span> <button class="btn" id="lvbrkreset">Reset</button><div class="mute" style="font-size:11px;font-weight:400">${esc(V.breaker.reason)}</div>`:'<span class="up">off</span>';
+  $('lvalerts').textContent=V.alerts&&V.alerts.on?'Turn off':'Turn on';
+  $('lvtopic').innerHTML=V.alerts&&V.alerts.on?`In the ntfy app, subscribe to <b>${esc(V.alerts.topic)}</b> (keep it private: anyone with the name can read the alerts).`:'';
+  $('lvcsv').innerHTML=V.trades_csv?'<a href="/api/live/trades.csv" style="color:var(--info)">Download (CSV)</a>':'no trades yet';
+  const SH=(V.shadow||{}),SS=SH.summary||{},fp=x=>x==null?'-':(x>0?'+':'')+x.toFixed(1)+'%';
+  $('lvshadow').innerHTML=`<table><thead><tr><th>Rule</th><th>Mode</th><th class="r">Signals</th><th class="r">Avg after 7 days</th><th class="r">Avg after 30 days</th><th class="r">Winners (30 d)</th><th class="r">vs BTC (30 d)</th></tr></thead><tbody>`+
+    ['momentum','theme','add'].map(b=>{const x=SS[b]||{};return `<tr><td>${b==='add'?'add to winners':b}</td><td>${esc(bk[b]||'off')}</td><td class="r">${x.signals||0}</td><td class="r ${cls(x.avg7)}">${fp(x.avg7)}${x.graded7?' <span class="mute">('+x.graded7+')</span>':''}</td><td class="r ${cls(x.avg30)}">${fp(x.avg30)}${x.graded30?' <span class="mute">('+x.graded30+')</span>':''}</td><td class="r">${x.win30==null?'-':x.win30+'%'}</td><td class="r ${cls(x.vs_btc30)}">${fp(x.vs_btc30)}</td></tr>`}).join('')+'</tbody></table>'+
+    ((SH.recent||[]).length?'<div class="mute" style="font-size:12px;margin-top:6px">Latest signals: '+SH.recent.slice(0,6).map(e=>`${esc(e.sym)} (${esc(e.book)}, ${esc(e.day)}${e.r7!=null?', 7d '+fp(e.r7*100):''})`).join(' · ')+'</div>':'<div class="mute" style="font-size:12px;margin-top:6px">No signals yet. A rule gets real money only after it beats this test over enough signals (TRADING_POLICY.md).</div>');
+  const M=V.momentum||{};$('lvmom').innerHTML=!M.on?'<span class="mute">Off.</span>':!M.day?'<span class="mute">First scan runs just after the next daily close (6:05 PM Central).</span>':
+    `<div class="mute" style="font-size:12px">${esc(M.day)}: ${M.checked} coins checked</div>`+((M.signals||[]).map(x=>`<div class="row"><span>${esc(x.sym)}</span><span>new 20-day high, ${x.surge.toFixed(1)}x volume</span></div>`).join('')||'<div class="mute">No breakouts today.</div>');
+  const T=V.themes||{},hot=new Set(T.hot||[]),hv=Object.entries(T.heat||{}).sort((a,b)=>b[1]-a[1]),mx=Math.max(1,...hv.map(x=>x[1]));
+  $('lvthemes').innerHTML=!T.ts?'<span class="mute">Waiting for the first news read.</span>':hv.map(([k,v])=>`<div class="heat"><span>${esc(k)}${hot.has(k)?' <b class="down">HOT</b>':''}</span><div class="b"><div style="width:${v/mx*100}%"></div></div><span class="r">${v}</span></div>`).join('')+`<div class="mute" style="font-size:11px;margin-top:4px">A hot theme lets its coins be bought when the market confirms: above the 5-day high on 2x normal volume.</div>`;
+  const W=V.crowd||{};$('lvcrowd').innerHTML=!W.ts?'<span class="mute">First snapshot within the hour.</span>':
+    `<div class="mute" style="font-size:12px">Trending searches (CoinGecko)</div><div class="chips" style="margin:4px 0 8px">${(W.trending||[]).map(x=>`<span class="chip">${esc(x.sym)}${x.chg24_pct!=null?' <span class="'+cls(x.chg24_pct)+'">'+pct(x.chg24_pct)+'</span>':''}</span>`).join('')}</div>`+
+    `<div class="mute" style="font-size:12px">Most crowded leveraged bets (Kraken futures funding, per year)</div>`+((W.crowded_longs||[]).map(x=>`<div class="row"><span>${esc(x.sym)}</span><span class="warn" style="color:var(--warn)">+${x.funding_annual_pct.toFixed(0)}%</span></div>`).join('')||'<div class="mute">Nothing crowded.</div>')+
+    (W.btc_funding_annual_pct!=null?`<div class="row"><span>BTC funding</span><span>${W.btc_funding_annual_pct.toFixed(1)}%</span></div>`:'');
+  const u0=v=>v>=0.5||v<=-0.5?usd(v):'$0';$('lvbud').textContent=u0(V.budget);$('lvspent').textContent=u0(V.spent);$('lvres').textContent=u0(V.reserved);
+  $('lvusd').textContent=V.kraken_usd?u0(V.kraken_usd.free):'-';$('lvval').textContent=u0(V.value);
+  {const ls=V.last_sync,hb=V.heartbeat,age=ls?Math.round((Date.now()/1000-ls.ts)/60):null;
+   $('lvsync').innerHTML=ls?(new Date(ls.ts*1000).toLocaleTimeString()+(age>5?' <span class="down">('+age+' min ago: Tideline may be stuck; restart the PC or the dashboard)</span>':'')
+     +(ls.ok===false?'<div class="down" style="font-size:11px">'+esc(ls.error||'problem')+'</div>':'')):'-';
+   if(hb&&hb.ok===false&&hb.error)$('lvsync').innerHTML+='<div class="down" style="font-size:11px">'+esc(hb.error)+'</div>';
+   if(V.kill_pending)$('lvsync').innerHTML+='<div class="down" style="font-size:11px">Emergency stop still cancelling on Kraken'+(V.kill_errors&&V.kill_errors.length?': '+esc(V.kill_errors[0]):'')+'</div>';}$('lvpause').textContent=V.buying_paused||!V.enabled?'Resume buying':'Pause buying';
+  $('lvall').style.display=V.awaiting.length>1?'':'none';
+  $('lvwait').innerHTML=V.awaiting.map(x=>`<tr><td>${esc(x.desc)}<div class="mute" style="font-size:11px">${esc(x.reason)}</div></td><td class="r" style="white-space:nowrap"><button class="btn ok" data-ok="${x.id}">OK</button> <button class="btn" data-no="${x.id}">No</button></td></tr>`).join('')||'<tr><td class="mute">Nothing waiting.</td></tr>';
+  $('lvpos').innerHTML=V.positions.map(p=>`<tr><td>${esc(p.sym)} <span class="acct">${p.core?'core':esc(p.book||'plan')}</span>${p.tight?'<div class="mute" style="font-size:11px">stop tightened: '+esc(p.tight)+'</div>':''}</td><td class="r">${fmt(p.qty,6)}</td><td class="r">${usd(p.cost)}</td><td class="r">${p.value==null?'-':usd(p.value)}</td><td class="r ${cls(p.pnl_pct)}">${p.pnl_pct==null?'-':pct(p.pnl_pct)}</td><td class="r">${p.soft?pxs(p.soft):'<span class="mute">none (core)</span>'}</td><td class="r">${p.hard?pxs(p.hard)+(p.coverage_pct<99.9?' <span class="down">('+p.coverage_pct.toFixed(0)+'% covered)</span>':''):'<span class="down">NONE on Kraken</span>'}</td></tr>`).join('')||'<tr><td colspan="7" class="mute">No coins bought yet.</td></tr>';
+  $('lvon').innerHTML=[...V.on_kraken,...V.approved].map(x=>`<tr><td>${esc(x.desc)} <span class="acct">${esc(x.book||'plan')}</span>${x.note?'<div class="mute" style="font-size:11px">'+esc(x.note)+'</div>':''}</td><td class="r mute">${x.armed?'armed on this PC':x.status==='approved'?'sending':x.leg==='maker'?'waiting on the book':''} ${x.away_pct==null?'':(x.away_pct>0?'+':'')+x.away_pct.toFixed(1)+'%'}</td></tr>`).join('')||'<tr><td class="mute">None.</td></tr>';
+  $('lvman').innerHTML=V.manual.map(x=>`<tr><td>${esc(x.desc)}<div class="mute" style="font-size:11px">${esc(x.reason)}</div></td><td class="r" style="white-space:nowrap"><button class="btn ok" data-done="${x.id}">Done</button> <button class="btn" data-skip="${x.id}">Skip</button></td></tr>`).join('')||'<tr><td class="mute">Nothing to do.</td></tr>';
+  const attn=[...(V.unknown||[]).map(x=>`<div class="lvbox"><b>Can't confirm this order with Kraken:</b> ${esc(x.desc)}. It may or may not have gone through, so Tideline won't send it again on its own and new ${esc(x.sym)} buys wait. Check <b>Orders &rarr; History</b> on Kraken, then: <button class="btn" data-unk-yes="${x.id}">It's there</button> <button class="btn" data-unk-no="${x.id}">It's not there</button></div>`),
+    ...(V.ownership||[]).map(o=>`<div class="lvbox"><b>${esc(o.sym)}: Kraken holds ${fmt(o.short,8)} less than your coins plus Tideline's.</b> Did you sell ${esc(o.sym)} on Kraken yourself? Until you answer, Tideline sells no ${esc(o.sym)} except its stop-loss on what it can prove is its own. <button class="btn" data-own-mine="${esc(o.sym)}">They were my own coins</button> <button class="btn" data-own-tl="${esc(o.sym)}">They were Tideline's</button></div>`)];
+  $('lvattn').innerHTML=attn.length?'<h2>Needs your attention</h2>'+attn.join(''):'';
+  $('lvlog').innerHTML=V.events.map(e=>`<div class="ni">${esc(e.text)}<div class="m">${new Date(e.ts*1000).toLocaleString()}</div></div>`).join('')||'<div class="mute">Nothing yet.</div>'}
+$('livecard').onclick=e=>{const d=e.target.dataset,id=e.target.id;
+  if(d.ok)return liveAct('approve',{ids:[d.ok]});if(d.no)return liveAct('reject',{ids:[d.no]});
+  if(d.done)return liveAct('manual',{id:d.done,done:true});
+  if(d.unkYes)return liveAct('settle-unknown',{id:d.unkYes,went_through:true});
+  if(d.unkNo&&confirm('You checked Kraken and this order is NOT in its history? Tideline will send it again.'))return liveAct('settle-unknown',{id:d.unkNo,went_through:false});
+  if(d.ownMine&&confirm('The missing coins were your own? Tideline lowers your recorded holding and carries on.'))return liveAct('settle-ownership',{sym:d.ownMine,who:'mine'});
+  if(d.ownTl&&confirm("The missing coins were Tideline's? They're recorded as sold by you at today's price."))return liveAct('settle-ownership',{sym:d.ownTl,who:'tideline'});if(d.skip)return liveAct('manual',{id:d.skip,done:false});
+  if(id==='lvall'&&confirm('Approve every order waiting for your OK? This is real money.'))return liveAct('approve',{ids:'all'});
+  if(id==='lvpause')return liveAct(e.target.textContent==='Pause buying'?'pause':'resume');
+  if(id==='lvcancelbuys'&&confirm('Take every waiting buy off Kraken? Stop-losses and sales stay.'))return liveAct('cancel-buys');
+  if(id==='lvmode'){if(e.target.textContent==='Back to APPROVE')return liveAct('mode',{mode:'approve'});$('lvautobox').style.display='';$('lvtyped').value='';$('lvtyped').focus();return}
+  if(id==='lvautono'){$('lvautobox').style.display='none';return}
+  if(id==='lvautogo'){const t=$('lvtyped').value;$('lvautobox').style.display='none';return liveAct('mode',{mode:'auto',typed:t})}
+  if(id==='lvbrkreset'&&confirm('Reset the circuit breaker and allow new buys again?'))return liveAct('reset-breaker');
+  if(id==='lvalerts')return liveAct('alerts',{on:e.target.textContent==='Turn on'});
+  if(id==='lvkill'&&prompt('EMERGENCY STOP: cancels every Tideline order on Kraken, INCLUDING STOP-LOSSES, and stops trading. Use Pause buying instead unless something is wrong. Type STOP to go ahead.')==='STOP')return liveAct('kill',{confirm:'STOP'});
+  if(id==='lvtest'&&confirm('This buys about $10 of real Bitcoin on Kraken. Go ahead?')){e.target.disabled=true;e.target.textContent='Buying...';return liveAct('test-order',{confirm:true})}
+  if(id==='lvstart'&&confirm("Load Claude's plan? Nothing is sent until you tap OK on each order (or Approve all)."))return liveAct('start')};
+async function refresh(){try{S=await (await fetch('/api/state')).json();cost=S.round_trip_cost_pct;$('app').textContent=S.app;$('pub').textContent='by '+S.publisher;$('mode').textContent=S.mode.toUpperCase();
+  renderStrip();subscribe();renderStocks();renderAlerts();renderPlan();renderHold();renderPot();renderSig();renderFng();renderFut();renderNews();renderBTC();$('report').textContent=S.last_report}catch(e){console.log(e)}}
+refresh().then(()=>{connectWS();loadBTC();loadChallenge();loadLive()});setInterval(loadLive,30000);setInterval(loadChallenge,120000);setInterval(refresh,60000);setInterval(loadBTC,15*60000);
+</script>
+</body>
+</html>
