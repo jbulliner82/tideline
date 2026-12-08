@@ -22,7 +22,7 @@ class D(unittest.TestCase):
         a = server.build_alerts("2026-12-05", 39000, [{"coin": "UAI"}], plan, [])
         txt = " | ".join(x["text"] for x in a)
         self.assertEqual(a[0]["level"], "danger")                    # delisted holding first
-        self.assertIn("BTC is below $40,000", txt)
+        self.assertIn("BTC is below $45,000", txt)                # the first level in config.example.json
         self.assertIn("Round 1 is open", txt)
         self.assertIn("Round 2 opens 2026-12-10", txt)
         self.assertNotIn("Round 0", txt)
